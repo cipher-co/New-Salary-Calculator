@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Application คำนวณเงินเดือนใหม่และเปอร์เซ็นต์เงินเดือนที่เพิ่มขึ้น - เครื่องมือคำนวณสำหรับองค์กรและบริษัท">
+    <meta name="keywords" content="คำนวณเงินเดือน, salary calculator, เงินเดือนใหม่, เปอร์เซ็นต์เงินเดือน, AOT">
+    <meta name="author" content="AOT - Airports of Thailand">
+    <meta property="og:title" content="Application คำนวณเงินเดือนใหม่ (%)">
+    <meta property="og:description" content="เครื่องมือคำนวณเงินเดือนแบบครบวงจร คำนวณเปอร์เซ็นต์และเงินเดือนใหม่">
+    <meta property="og:type" content="website">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230194FF'/><text x='50' y='65' font-size='50' text-anchor='middle' fill='white' font-family='Arial'>💼</text></svg>">
+    <title>Application คำนวณเงินเดือนใหม่ (%)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #000F1A;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #001E33;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 15, 26, 0.5);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #001E33;
+        }
+
+        .logo {
+            width: 50px;
+            height: 50px;
+            background: #0194FF;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+
+        h1 {
+            color: #E5F4FF;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: #CCEAFF;
+            font-size: 14px;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        /* Tab Styles */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #001E33;
+        }
+
+        .tab-button {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #CCEAFF;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            bottom: -2px;
+        }
+
+        .tab-button:hover {
+            color: #33AAFF;
+        }
+
+        .tab-button.active {
+            color: #0194FF;
+            border-bottom-color: #0194FF;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .input-section {
+            background: #000F1A;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #001E33;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #E5F4FF;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: #0194FF;
+            margin-right: 10px;
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            color: #CCEAFF;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 40px 12px 15px;
+            border: 2px solid #001E33;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #001E33;
+            color: #E5F4FF;
+        }
+
+        input::placeholder {
+            color: #CCEAFF;
+            opacity: 0.5;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0194FF;
+            box-shadow: 0 0 0 3px rgba(1, 148, 255, 0.1);
+            background: #000F1A;
+        }
+
+        input.error {
+            border-color: #ff4757;
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #33AAFF;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .error-message {
+            color: #ff4757;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #0194FF 0%, #33AAFF 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(1, 148, 255, 0.3);
+            background: linear-gradient(135deg, #33AAFF 0%, #0194FF 100%);
+        }
+
+        .calculate-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #0194FF 0%, #33AAFF 100%);
+            padding: 25px;
+            border-radius: 15px;
+            color: white;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 10px 30px rgba(1, 148, 255, 0.3);
+        }
+
+        .result-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .result-description {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-left: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .status-badge.increase {
+            background: #22C55E;
+            color: #FFFFFF;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            border-color: rgba(34, 197, 94, 0.6);
+        }
+
+        .status-badge.decrease {
+            background: #EF4444;
+            color: #FFFFFF;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            border-color: rgba(239, 68, 68, 0.6);
+        }
+
+        .status-badge.no-change {
+            background: #6B7280;
+            color: #FFFFFF;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+            border-color: rgba(107, 114, 128, 0.6);
+        }
+
+        .info-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .info-card {
+            background: #000F1A;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #001E33;
+        }
+
+        .info-card-label {
+            font-size: 12px;
+            color: #CCEAFF;
+            margin-bottom: 5px;
+        }
+
+        .info-card-value {
+            font-size: 22px;
+            font-weight: 600;
+            color: #E5F4FF;
+        }
+
+        .formula-section {
+            background: #000F1A;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 30px;
+            border-left: 4px solid #0194FF;
+        }
+
+        .formula-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #E5F4FF;
+            margin-bottom: 10px;
+        }
+
+        .formula {
+            font-family: 'Courier New', monospace;
+            background: #001E33;
+            padding: 12px;
+            border-radius: 8px;
+            color: #33AAFF;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            .tab-button {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .result-value {
+                font-size: 28px;
+            }
+
+            .info-card-value {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .logo {
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+
+            .tab-button {
+                padding: 8px 12px;
+                font-size: 13px;
+            }
+
+            .result-value {
+                font-size: 26px;
+            }
+
+            .info-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .container {
+                padding: 15px 10px;
+            }
+
+            h1 {
+                font-size: 18px;
+            }
+
+            .result-value {
+                font-size: 22px;
+            }
+
+            .info-card-value {
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M20 7H4C2.89543 7 2 7.89543 2 9V19C2 20.1046 2.89543 21 4 21H20C21.1046 21 22 20.1046 22 19V9C22 7.89543 21.1046 7 20 7Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 21V5C16 4.46957 15.7893 3.96086 15.4142 3.58579C15.0391 3.21071 14.5304 3 14 3H10C9.46957 3 8.96086 3.21071 8.58579 3.58579C8.21071 3.96086 8 4.46957 8 5V21" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <line x1="12" y1="11" x2="12" y2="17" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="9" y1="14" x2="15" y2="14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h1>Application คำนวณเงินเดือนใหม่ (%)</h1>
+                <div class="subtitle">Salary Calculator - คำนวณเงินเดือนแบบครบวงจร</div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('percentage')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline-block; margin-right: 6px; vertical-align: middle;">
+                    <path d="M18 20V10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M12 20V4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M6 20V14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                คำนวณ % ที่เพิ่มขึ้น
+            </button>
+            <button class="tab-button" onclick="switchTab('salary')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline-block; margin-right: 6px; vertical-align: middle;">
+                    <rect x="2" y="5" width="20" height="14" rx="2" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 15C13.6569 15 15 13.6569 15 12C15 10.3431 13.6569 9 12 9C10.3431 9 9 10.3431 9 12C9 13.6569 10.3431 15 12 15Z" stroke="currentColor" stroke-width="2"/>
+                    <path d="M2 10H7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M17 10H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M2 14H7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M17 14H22" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                คำนวณเงินเดือนใหม่
+            </button>
+        </div>
+
+        <!-- Tab 1: Percentage Calculator -->
+        <div id="percentage-tab" class="tab-content active">
+            <div class="main-content">
+                <!-- Input Section -->
+                <div class="input-section">
+                    <div class="section-title">ข้อมูลเงินเดือน</div>
+                    
+                    <div class="form-group">
+                        <label for="oldSalary1">เงินเดือนเก่า / เงินเดือนปัจจุบัน</label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="number" 
+                                id="oldSalary1" 
+                                placeholder="กรอกเงินเดือนเก่า"
+                                step="0.01"
+                                min="0"
+                            >
+                            <span class="input-suffix">บาท</span>
+                        </div>
+                        <div class="error-message" id="oldSalary1Error">กรุณากรอกเงินเดือนเก่า</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newSalary1">เงินเดือนใหม่</label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="number" 
+                                id="newSalary1" 
+                                placeholder="กรอกเงินเดือนใหม่"
+                                step="0.01"
+                                min="0"
+                            >
+                            <span class="input-suffix">บาท</span>
+                        </div>
+                        <div class="error-message" id="newSalary1Error">กรุณากรอกเงินเดือนใหม่</div>
+                    </div>
+
+                    <button class="calculate-btn" onclick="calculatePercentage()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline-block; margin-right: 8px; vertical-align: middle;">
+                            <rect x="3" y="3" width="18" height="18" rx="2" stroke="white" stroke-width="2"/>
+                            <path d="M3 9H21" stroke="white" stroke-width="2"/>
+                            <path d="M9 21V9" stroke="white" stroke-width="2"/>
+                        </svg>
+                        คำนวณเปอร์เซ็นต์
+                    </button>
+                </div>
+
+                <!-- Result Section -->
+                <div class="result-section">
+                    <div class="result-card">
+                        <div class="result-label">เปอร์เซ็นต์ที่เพิ่มขึ้น/ลดลง</div>
+                        <div class="result-value" id="percentage">-</div>
+                        <div class="result-description">
+                            <span id="statusText">-</span>
+                            <span class="status-badge" id="statusBadge" style="display: none;"></span>
+                        </div>
+                    </div>
+
+                    <div class="info-cards">
+                        <div class="info-card">
+                            <div class="info-card-label">เงินเดือนเก่า</div>
+                            <div class="info-card-value" id="oldSalaryDisplay">-</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-label">เงินเดือนใหม่</div>
+                            <div class="info-card-value" id="newSalaryDisplay">-</div>
+                        </div>
+                    </div>
+
+                    <div class="info-card" style="margin-top: 0;">
+                        <div class="info-card-label">ผลต่างเงินเดือน</div>
+                        <div class="info-card-value" id="difference">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formula Section -->
+            <div class="formula-section">
+                <div class="formula-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline-block; margin-right: 6px; vertical-align: middle;">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                        <path d="M8 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M12 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    สูตรการคำนวณ
+                </div>
+                <div class="formula">
+                    % การเปลี่ยนแปลง = ((เงินเดือนใหม่ - เงินเดือนเก่า) / เงินเดือนเก่า) × 100
+                </div>
+                <div class="formula" style="margin-top: 8px;">
+                    ผลต่าง = เงินเดือนใหม่ - เงินเดือนเก่า
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Salary Calculator -->
+        <div id="salary-tab" class="tab-content">
+            <div class="main-content">
+                <!-- Input Section -->
+                <div class="input-section">
+                    <div class="section-title">ข้อมูลเงินเดือน</div>
+                    
+                    <div class="form-group">
+                        <label for="oldSalary2">เงินเดือนเก่า / เงินเดือนปัจจุบัน</label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="number" 
+                                id="oldSalary2" 
+                                placeholder="กรอกเงินเดือนปัจจุบัน"
+                                step="0.01"
+                                min="0"
+                            >
+                            <span class="input-suffix">บาท</span>
+                        </div>
+                        <div class="error-message" id="oldSalary2Error">กรุณากรอกเงินเดือนเก่า</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="percentage2">เปอร์เซ็นต์เงินเดือนที่เพิ่มขึ้น</label>
+                        <div class="input-wrapper">
+                            <input 
+                                type="number" 
+                                id="percentage2" 
+                                placeholder="กรอกเปอร์เซ็นต์ที่เพิ่ม"
+                                step="0.01"
+                                min="0"
+                            >
+                            <span class="input-suffix">%</span>
+                        </div>
+                        <div class="error-message" id="percentage2Error">กรุณากรอกเปอร์เซ็นต์</div>
+                    </div>
+
+                    <button class="calculate-btn" onclick="calculateSalary()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline-block; margin-right: 8px; vertical-align: middle;">
+                            <rect x="3" y="3" width="18" height="18" rx="2" stroke="white" stroke-width="2"/>
+                            <path d="M3 9H21" stroke="white" stroke-width="2"/>
+                            <path d="M9 21V9" stroke="white" stroke-width="2"/>
+                        </svg>
+                        คำนวณเงินเดือนใหม่
+                    </button>
+                </div>
+
+                <!-- Result Section -->
+                <div class="result-section">
+                    <div class="result-card">
+                        <div class="result-label">เงินเดือนใหม่</div>
+                        <div class="result-value" id="newSalary2">-</div>
+                        <div class="result-description">บาท</div>
+                    </div>
+
+                    <div class="info-cards">
+                        <div class="info-card">
+                            <div class="info-card-label">เงินที่เพิ่มขึ้น</div>
+                            <div class="info-card-value" id="increase">-</div>
+                        </div>
+                        <div class="info-card">
+                            <div class="info-card-label">เปอร์เซ็นต์</div>
+                            <div class="info-card-value" id="percentDisplay">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formula Section -->
+            <div class="formula-section">
+                <div class="formula-title">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline-block; margin-right: 6px; vertical-align: middle;">
+                        <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+                        <path d="M8 12H16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M12 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    สูตรการคำนวณ
+                </div>
+                <div class="formula">
+                    เงินเดือนใหม่ = เงินเดือนเก่า × (1 + เปอร์เซ็นต์/100)
+                </div>
+                <div class="formula" style="margin-top: 8px;">
+                    เงินที่เพิ่มขึ้น = เงินเดือนใหม่ - เงินเดือนเก่า
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            if (tabName === 'percentage') {
+                document.getElementById('percentage-tab').classList.add('active');
+                document.querySelectorAll('.tab-button')[0].classList.add('active');
+            } else if (tabName === 'salary') {
+                document.getElementById('salary-tab').classList.add('active');
+                document.querySelectorAll('.tab-button')[1].classList.add('active');
+            }
+        }
+
+        // Utility functions
+        function formatNumber(num) {
+            return new Intl.NumberFormat('th-TH', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(num);
+        }
+
+        // Percentage Calculator Functions
+        function validatePercentageInputs() {
+            let isValid = true;
+            const oldSalary = document.getElementById('oldSalary1');
+            const newSalary = document.getElementById('newSalary1');
+            const oldSalaryError = document.getElementById('oldSalary1Error');
+            const newSalaryError = document.getElementById('newSalary1Error');
+
+            // Reset errors
+            oldSalary.classList.remove('error');
+            newSalary.classList.remove('error');
+            oldSalaryError.classList.remove('show');
+            newSalaryError.classList.remove('show');
+
+            if (!oldSalary.value || parseFloat(oldSalary.value) <= 0) {
+                oldSalary.classList.add('error');
+                oldSalaryError.classList.add('show');
+                isValid = false;
+            }
+
+            if (!newSalary.value || parseFloat(newSalary.value) <= 0) {
+                newSalary.classList.add('error');
+                newSalaryError.classList.add('show');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function calculatePercentage() {
+            if (!validatePercentageInputs()) {
+                return;
+            }
+
+            const oldSalary = parseFloat(document.getElementById('oldSalary1').value);
+            const newSalary = parseFloat(document.getElementById('newSalary1').value);
+
+            // Calculate percentage change
+            const difference = newSalary - oldSalary;
+            const percentage = (difference / oldSalary) * 100;
+
+            // Determine status
+            let status = '';
+            let statusClass = '';
+            let statusText = '';
+
+            if (percentage > 0) {
+                status = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline-block; margin-right: 4px; vertical-align: middle;"><path d="M12 19V5M12 5L5 12M12 5L19 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>เพิ่มขึ้น';
+                statusClass = 'increase';
+                statusText = 'เงินเดือนเพิ่มขึ้น';
+            } else if (percentage < 0) {
+                status = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline-block; margin-right: 4px; vertical-align: middle;"><path d="M12 5V19M12 19L19 12M12 19L5 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>ลดลง';
+                statusClass = 'decrease';
+                statusText = 'เงินเดือนลดลง';
+            } else {
+                status = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline-block; margin-right: 4px; vertical-align: middle;"><path d="M5 12H19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>ไม่เปลี่ยนแปลง';
+                statusClass = 'no-change';
+                statusText = 'เงินเดือนไม่เปลี่ยนแปลง';
+            }
+
+            // Display results with animation
+            const elements = {
+                percentage: document.getElementById('percentage'),
+                oldSalaryDisplay: document.getElementById('oldSalaryDisplay'),
+                newSalaryDisplay: document.getElementById('newSalaryDisplay'),
+                difference: document.getElementById('difference'),
+                statusText: document.getElementById('statusText'),
+                statusBadge: document.getElementById('statusBadge')
+            };
+
+            // Animate the result
+            Object.values(elements).forEach(el => {
+                if (el) el.style.opacity = '0';
+            });
+
+            setTimeout(() => {
+                elements.percentage.textContent = (percentage >= 0 ? '+' : '') + percentage.toFixed(2) + '%';
+                elements.oldSalaryDisplay.textContent = formatNumber(oldSalary);
+                elements.newSalaryDisplay.textContent = formatNumber(newSalary);
+                
+                const diffSign = difference >= 0 ? '+' : '';
+                elements.difference.textContent = diffSign + formatNumber(difference) + ' บาท';
+                
+                elements.statusText.textContent = statusText;
+                elements.statusBadge.innerHTML = status;
+                elements.statusBadge.className = 'status-badge ' + statusClass;
+                elements.statusBadge.style.display = 'inline-block';
+
+                Object.values(elements).forEach(el => {
+                    if (el) {
+                        el.style.transition = 'opacity 0.5s ease';
+                        el.style.opacity = '1';
+                    }
+                });
+            }, 100);
+        }
+
+        // Salary Calculator Functions
+        function validateSalaryInputs() {
+            let isValid = true;
+            const oldSalary = document.getElementById('oldSalary2');
+            const percentage = document.getElementById('percentage2');
+            const oldSalaryError = document.getElementById('oldSalary2Error');
+            const percentageError = document.getElementById('percentage2Error');
+
+            // Reset errors
+            oldSalary.classList.remove('error');
+            percentage.classList.remove('error');
+            oldSalaryError.classList.remove('show');
+            percentageError.classList.remove('show');
+
+            if (!oldSalary.value || parseFloat(oldSalary.value) <= 0) {
+                oldSalary.classList.add('error');
+                oldSalaryError.classList.add('show');
+                isValid = false;
+            }
+
+            if (!percentage.value || parseFloat(percentage.value) < 0) {
+                percentage.classList.add('error');
+                percentageError.classList.add('show');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function calculateSalary() {
+            if (!validateSalaryInputs()) {
+                return;
+            }
+
+            const oldSalary = parseFloat(document.getElementById('oldSalary2').value);
+            const percentage = parseFloat(document.getElementById('percentage2').value);
+
+            // Calculate new salary
+            const newSalary = oldSalary * (1 + percentage / 100);
+            const increase = newSalary - oldSalary;
+
+            // Display results with animation
+            const elements = {
+                newSalary: document.getElementById('newSalary2'),
+                increase: document.getElementById('increase'),
+                percentDisplay: document.getElementById('percentDisplay')
+            };
+
+            // Animate the result
+            Object.values(elements).forEach(el => {
+                if (el) el.style.opacity = '0';
+            });
+
+            setTimeout(() => {
+                elements.newSalary.textContent = formatNumber(newSalary);
+                elements.increase.textContent = '+' + formatNumber(increase);
+                elements.percentDisplay.textContent = percentage.toFixed(2) + '%';
+
+                Object.values(elements).forEach(el => {
+                    if (el) {
+                        el.style.transition = 'opacity 0.5s ease';
+                        el.style.opacity = '1';
+                    }
+                });
+            }, 100);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add Enter key support for all inputs
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        if (this.id.includes('1')) {
+                            calculatePercentage();
+                        } else if (this.id.includes('2')) {
+                            calculateSalary();
+                        }
+                    }
+                });
+
+                // Clear error on input
+                input.addEventListener('input', function() {
+                    this.classList.remove('error');
+                    const errorElement = document.getElementById(this.id + 'Error');
+                    if (errorElement) {
+                        errorElement.classList.remove('show');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
